@@ -27,6 +27,24 @@ export function sortMyTasks(tasks, now = new Date()) {
   })
 }
 
+// 원고(해제·프롤로그)는 '입고'(review)면 집필자 손을 떠난 것으로 본다. 다른 업무는 '완료'만 끝난 것.
+const MANUSCRIPT_TYPES = ['commentary', 'prologue']
+export function isOpenTask(t) {
+  if (t.status === 'done') return false
+  return !(MANUSCRIPT_TYPES.includes(t.task_type) && t.status === 'review')
+}
+
+// 내 할 일에 올릴 업무: 내 담당 + 아직 열려 있는 것. 해제는 지금 차수(입고 전 원고가 남은 가장 이른 차수)만 올리고,
+// 뒤 차수 편수는 later로 돌려준다(홈에서 '원고 현황' 안내에 쓴다).
+export function myOpenTasks(tasks, memberId) {
+  const mine = tasks.filter(t => t.assignee_id === memberId && isOpenTask(t))
+  const roundOf = t => t.round ?? Number.MAX_SAFE_INTEGER
+  const commentary = mine.filter(t => t.task_type === 'commentary')
+  const current = Math.min(...commentary.map(roundOf))
+  const shown = mine.filter(t => t.task_type !== 'commentary' || roundOf(t) === current)
+  return { tasks: shown, later: mine.length - shown.length }
+}
+
 function workLabel(vw) {
   const num = vw.volumes?.number
   const title = vw.work_snapshot?.title || '작품'
@@ -43,7 +61,7 @@ export function buildAttention(vworks, tasksByVw, fileVwIds, now = new Date()) {
       (level === 'high' ? high : mid).push({ level, text, volumeId: vw.volume_id, vwId: vw.id })
 
     for (const t of tasks) {
-      if (t.status !== 'done' && t.due_date && daysUntil(t.due_date, now) < 0) {
+      if (isOpenTask(t) && t.due_date && daysUntil(t.due_date, now) < 0) {
         item('high', `${workLabel(vw)} ${t.title} — 마감 ${dDayLabel(daysUntil(t.due_date, now))}`)
       }
     }
@@ -52,7 +70,7 @@ export function buildAttention(vworks, tasksByVw, fileVwIds, now = new Date()) {
     }
     for (const t of tasks) {
       const d = t.due_date ? daysUntil(t.due_date, now) : null
-      if (t.status !== 'done' && d != null && d >= 0 && d <= 7 && !t.assignee_id) {
+      if (isOpenTask(t) && d != null && d >= 0 && d <= 7 && !t.assignee_id) {
         item('mid', `${workLabel(vw)} ${t.title} — 마감 ${dDayLabel(d)}인데 담당자가 없습니다`)
       }
     }

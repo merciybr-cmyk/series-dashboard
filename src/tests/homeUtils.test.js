@@ -1,6 +1,6 @@
 import { describe, test, expect } from 'vitest'
 import {
-  taskUrgency, urgencyIcon, sortMyTasks, buildAttention, volumeProgress, describeActivity, groupActivity,
+  taskUrgency, urgencyIcon, sortMyTasks, buildAttention, volumeProgress, isOpenTask, myOpenTasks, describeActivity, groupActivity,
 } from '../board/homeUtils.js'
 
 const NOW = new Date(2026, 7, 25) // 2026-08-25
@@ -209,5 +209,47 @@ describe('groupActivity', () => {
       '윤보라님이 「풀」 외 1편을 제거했습니다',
       '윤보라님이 「향수」을(를) 추가했습니다',
     ])
+  })
+})
+
+describe('원고 입고와 내 할 일', () => {
+  const c = (id, over = {}) => ({ id, task_type: 'commentary', status: 'todo', assignee_id: 'm1', round: 1, ...over })
+
+  test('isOpenTask: 원고는 입고(review)면 닫힌 것, 다른 업무는 완료만 닫힌 것', () => {
+    expect(isOpenTask(c('a'))).toBe(true)
+    expect(isOpenTask(c('a', { status: 'review' }))).toBe(false)
+    expect(isOpenTask({ task_type: 'prologue', status: 'review' })).toBe(false)
+    expect(isOpenTask({ task_type: 'custom', status: 'review' })).toBe(true)
+    expect(isOpenTask({ task_type: 'custom', status: 'done' })).toBe(false)
+  })
+
+  test('myOpenTasks: 해제는 입고 전 원고가 남은 가장 이른 차수만, 프롤로그·다른 업무는 그대로', () => {
+    const tasks = [
+      c('a', { status: 'review' }),
+      c('b'),
+      c('c', { round: 2 }),
+      c('d', { round: null }),
+      c('x', { assignee_id: 'm2' }),
+      { id: 'p', task_type: 'prologue', status: 'todo', assignee_id: 'm1' },
+      { id: 'k', task_type: 'custom', status: 'review', assignee_id: 'm1' },
+    ]
+    const r = myOpenTasks(tasks, 'm1')
+    expect(r.tasks.map(t => t.id)).toEqual(['b', 'p', 'k'])
+    expect(r.later).toBe(2)
+  })
+
+  test('myOpenTasks: 1차를 모두 입고하면 2차로 넘어간다', () => {
+    const r = myOpenTasks([c('a', { status: 'review' }), c('b', { status: 'done' }), c('c', { round: 2 }), c('d', { round: 3 })], 'm1')
+    expect(r.tasks.map(t => t.id)).toEqual(['c'])
+    expect(r.later).toBe(1)
+    expect(myOpenTasks([], 'm1')).toEqual({ tasks: [], later: 0 })
+  })
+
+  test('buildAttention: 입고된 원고는 마감이 지나도 주의에 올리지 않는다', () => {
+    const vw = [{ id: 'w1', volume_id: 'v1', selection_status: 'candidate', work_snapshot: { title: '가시리' } }]
+    const late = { title: '해제 작성', due_date: '2027-01-17', assignee_id: 'm1' }
+    const now = new Date(2027, 0, 20)
+    expect(buildAttention(vw, { w1: [{ ...late, task_type: 'commentary', status: 'review' }] }, new Set(), now)).toEqual([])
+    expect(buildAttention(vw, { w1: [{ ...late, task_type: 'commentary', status: 'in_progress' }] }, new Set(), now)).toHaveLength(1)
   })
 })

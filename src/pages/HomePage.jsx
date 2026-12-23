@@ -5,6 +5,7 @@ import { useAuth } from '../auth/AuthProvider.jsx'
 import * as api from '../board/volumeApi.js'
 import {
   taskUrgency, urgencyIcon, sortMyTasks, buildAttention, volumeProgress, groupActivity,
+  isOpenTask, myOpenTasks,
 } from '../board/homeUtils.js'
 import { daysUntil, dDayLabel } from '../board/boardUtils.js'
 import { useToast } from '../components/Toast.jsx'
@@ -84,8 +85,9 @@ export default function HomePage() {
     if (!data) return null
     const nameOf = id => data.members.find(m => m.id === id)?.name
     const mySchedules = data.schedules.filter(s => !s.done && (s.attendee_ids || []).includes(member?.id))
+    const mine = myOpenTasks(data.tasks, member?.id)
     const myTasks = sortMyTasks([
-      ...data.tasks.filter(t => t.assignee_id === member?.id && t.status !== 'done').map(toTaskItem),
+      ...mine.tasks.map(toTaskItem),
       ...mySchedules.map(toScheduleItem),
     ])
     const tasksByVw = {}
@@ -96,7 +98,7 @@ export default function HomePage() {
     const fileVwIds = new Set(data.files.map(f => f.volume_work_id))
     const attention = buildAttention(data.vworks, tasksByVw, fileVwIds)
     const upcomingTasks = data.tasks
-      .filter(t => t.status !== 'done' && t.due_date && daysUntil(t.due_date) >= 0 && daysUntil(t.due_date) <= 7)
+      .filter(t => isOpenTask(t) && t.due_date && daysUntil(t.due_date) >= 0 && daysUntil(t.due_date) <= 7)
       .map(toTaskItem)
     const upcomingSchedules = data.schedules
       .filter(s => !s.done && s.due_date && daysUntil(s.due_date) >= 0 && daysUntil(s.due_date) <= 7)
@@ -112,11 +114,11 @@ export default function HomePage() {
       when: new Date(g.created_at).toLocaleString('ko-KR', { month: 'numeric', day: 'numeric', hour: '2-digit', minute: '2-digit' }),
       text: g.text,
     }))
-    return { myTasks, attention, upcoming, progress, feed }
+    return { myTasks, laterCount: mine.later, attention, upcoming, progress, feed }
   }, [data, member])
 
   if (!computed) return <p className="text-gray-500">불러오는 중…</p>
-  const { myTasks, attention, upcoming, progress, feed } = computed
+  const { myTasks, laterCount, attention, upcoming, progress, feed } = computed
 
   return (
     <div className="max-w-5xl space-y-4">
@@ -139,6 +141,11 @@ export default function HomePage() {
               </li>
             ))}
             {!myTasks.length && <li className="text-sm text-gray-400">오늘 처리할 업무가 없습니다 🎉</li>}
+            {laterCount > 0 && (
+              <li className="pt-1 text-xs text-gray-500">
+                다음 차수 해제 {laterCount}편은 <Link to="/manuscripts" className="underline">원고 현황</Link>에서 볼 수 있습니다.
+              </li>
+            )}
           </ul>
         </Card>
 
