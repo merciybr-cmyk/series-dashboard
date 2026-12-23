@@ -72,10 +72,12 @@ describe('canPlace', () => {
 test('defaultPartFor: 갈래의 부 번호에 맞는 그 권의 부', () => {
   const parts = [{ id: 'p1', number: 1 }, { id: 'p2', number: 2 }, { id: 'p3', number: 3 }]
   expect(defaultPartFor('소설', parts)).toBe('p2')
-  expect(defaultPartFor('고전운문', parts)).toBe('p1')
-  expect(defaultPartFor('극본', parts)).toBe('p3')
+  expect(defaultPartFor('시', parts)).toBe('p1')
+  expect(defaultPartFor('극본', parts)).toBe('p2')
+  expect(defaultPartFor('고전운문', parts)).toBe('p3')
+  expect(defaultPartFor('고전소설', parts)).toBe('p3')
   expect(defaultPartFor('고전수필', parts)).toBe('p3')
-  expect(defaultPartFor('고전산문', parts)).toBeNull()
+  expect(defaultPartFor('고전산문', parts)).toBe('p3')
   expect(defaultPartFor('소설', [])).toBeNull()
 })
 
