@@ -67,16 +67,21 @@ describe('compareWarnings', () => {
     expect(w.has('c')).toBe(false)
   })
 
-  test('부와 갈래 다름: 소설이 1부면 경고, 2부·미배정·고전산문은 아님', () => {
+  test('부와 갈래 다름: 소설·고전산문이 1부면 경고, 제 부·미배정은 아님', () => {
     const rows = [
       r('a', { genre: '소설' }), r('b', { genre: '소설' }, { part_id: 'p2' }),
       r('c', { genre: '소설' }, { part_id: null }), r('d', { genre: '고전산문' }),
+      r('e', { genre: '수필' }, { part_id: 'p2' }),
     ]
     const w = compareWarnings(rows, VOLS, PARTS2)
     expect(w.get('a')).toEqual(['partMismatch'])
-    expect(w.has('b') || w.has('c') || w.has('d')).toBe(false)
+    expect(w.get('d')).toEqual(['partMismatch'])
+    expect(w.has('b') || w.has('c') || w.has('e')).toBe(false)
     expect(expectedPartOf('소설')).toBe(2)
-    expect(expectedPartOf('고전산문')).toBeNull()
+    expect(expectedPartOf('극본')).toBe(2)
+    expect(expectedPartOf('고전운문')).toBe(3)
+    expect(expectedPartOf('고전소설')).toBe(3)
+    expect(expectedPartOf('고전산문')).toBe(3)
   })
 
   test('같은 작가 3편 이상: 제외·뺀 행과 작가 미상은 세지 않는다', () => {

@@ -88,7 +88,7 @@ test('적용하면 부를 확보하고 한 편씩 추가한 뒤 요약을 보여
   await userEvent.click(screen.getByRole('button', { name: '적용' }))
   expect(window.confirm).toHaveBeenCalledWith(expect.stringContaining('현대시 3편 → 1권 2 · 2권 1'))
   await waitFor(() => expect(screen.getByText(/3편을 추가했습니다/)).toBeInTheDocument())
-  expect(api.createPart).toHaveBeenCalledWith('v1', 1, '시')
+  expect(api.createPart).toHaveBeenCalledWith('v1', 1, '현대운문')
   expect(api.insertPlacedWork).toHaveBeenCalledWith(expect.objectContaining({ workId: 'W2', volumeId: 'v2', partId: 'part-v2', batchId: 'b1' }))
 })
 

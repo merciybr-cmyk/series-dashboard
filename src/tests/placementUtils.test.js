@@ -19,12 +19,12 @@ const VOLS = [
 const pick = (id, workId, title, author, genre, curriculum, concept = []) =>
   ({ id, work_id: workId, work_snapshot: { title, author, genre, curriculum }, concept_volume_ids: concept })
 
-test('PART_BY_BUCKET: 고전산문은 부 미배정', () => {
+test('PART_BY_BUCKET: 1부 현대운문, 2부 현대산문, 3부 고전문학', () => {
   expect(PART_BY_BUCKET['현대시']).toBe(1)
-  expect(PART_BY_BUCKET['고전운문']).toBe(1)
   expect(PART_BY_BUCKET['현대소설']).toBe(2)
-  expect(PART_BY_BUCKET['현대수필·극']).toBe(3)
-  expect(PART_BY_BUCKET['고전산문']).toBeNull()
+  expect(PART_BY_BUCKET['현대수필·극']).toBe(2)
+  expect(PART_BY_BUCKET['고전운문']).toBe(3)
+  expect(PART_BY_BUCKET['고전산문']).toBe(3)
 })
 
 test('curriculaForPick: 시트 우선, 없으면 snapshot', () => {
@@ -105,12 +105,14 @@ test('evaluateAssignment: 작자 미상은 작가 중복 경고를 달지 않는
   expect(columns[0].proposed.map(p => p.warnings)).toEqual([[], [], []])
 })
 
-test('partNumberFor: 고전산문은 작품 갈래별, 나머지는 갈래 묶음별', async () => {
+test('partNumberFor: 갈래 묶음으로 부를 정한다 (고전은 모두 3부)', async () => {
   const { partNumberFor } = await import('../board/placementUtils.js')
   expect(partNumberFor('현대시', '시')).toBe(1)
-  expect(partNumberFor('고전운문', '고전운문')).toBe(1)
-  expect(partNumberFor('고전산문', '고전소설')).toBe(2)
+  expect(partNumberFor('현대수필·극', '극본')).toBe(2)
+  expect(partNumberFor('고전운문', '고전운문')).toBe(3)
+  expect(partNumberFor('고전산문', '고전소설')).toBe(3)
   expect(partNumberFor('고전산문', '고전수필')).toBe(3)
   expect(partNumberFor('고전산문', '고전극')).toBe(3)
-  expect(partNumberFor('고전산문', '고전산문')).toBeNull()
+  expect(partNumberFor('고전산문', '고전산문')).toBe(3)
+  expect(partNumberFor(null, '기타')).toBeNull()
 })
