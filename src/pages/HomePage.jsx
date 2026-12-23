@@ -21,7 +21,9 @@ function Card({ title, children }) {
   )
 }
 
+// 작품 없이 권에 붙는 업무(프롤로그 등)는 원고 현황으로 보낸다
 function taskLink(t) {
+  if (!t.volume_works) return '/manuscripts'
   return `/volumes/${t.volume_works?.volume_id}?vw=${t.volume_works?.id}`
 }
 
@@ -40,6 +42,10 @@ function itemLink(item) {
 function itemLabel(item, volumes) {
   if (item.kind === 'task') {
     const t = item.payload
+    if (!t.volume_works) {
+      const vol = volumes.find(v => v.id === t.volume_id)
+      return `${vol ? `${vol.number}권 · ` : ''}${t.title}`
+    }
     return `${t.volume_works?.volumes?.number}권 · 「${t.volume_works?.work_snapshot?.title}」 ${t.title}`
   }
   const s = item.payload

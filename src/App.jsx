@@ -13,6 +13,7 @@ import GenrePicksPage from './board/GenrePicksPage.jsx'
 import SchedulePage from './board/SchedulePage.jsx'
 import LibraryPage from './board/LibraryPage.jsx'
 import AutoPlacePage from './board/AutoPlacePage.jsx'
+import CommentaryPage from './board/CommentaryPage.jsx'
 
 // 초대·매직링크의 #access_token=... 해시는 라우터가 모르는 경로다.
 // supabase가 세션 처리를 마치면(loading 종료) 홈으로 보낸다 — 빈 화면 방지.
@@ -43,6 +44,7 @@ function createAppRouter() {
         { path: '/volumes/:id', element: <VolumeBoardPage /> },
         { path: '/compare', element: <ComparePage /> },
         { path: '/auto-place', element: <AutoPlacePage /> },
+        { path: '/manuscripts', element: <CommentaryPage /> },
         { path: '/schedule', element: <SchedulePage /> },
         { path: '/library', element: <LibraryPage /> },
       ],
