@@ -222,6 +222,14 @@ export async function listAllTasks() {
   ))
 }
 
+// 원고 현황 (2026-12-23): 해제(작품 단위)와 프롤로그(권 단위) 업무. 해제는 작품의 권·부, 프롤로그는 권과 함께
+export async function listManuscriptTasks() {
+  return freshen(await selectAll(() => supabase.from('work_tasks')
+    .select('*, volume:volumes(number, title), volume_works(id, volume_id, part_id, work_id, selection_status, work_snapshot, volumes(number, title), volume_parts(number, title))')
+    .in('task_type', ['commentary', 'prologue'])
+    .order('id')))
+}
+
 export async function listAllFiles() {
   return unwrap(
     await supabase.from('files').select('id, volume_work_id, kind, name')

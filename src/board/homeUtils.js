@@ -66,7 +66,8 @@ export function buildAttention(vworks, tasksByVw, fileVwIds, now = new Date()) {
 export function volumeProgress(volumes, allVw, allTasks) {
   return volumes.map(v => {
     const works = allVw.filter(w => w.volume_id === v.id)
-    const tasks = allTasks.filter(t => t.volume_works?.volume_id === v.id)
+    // 작품 없이 권에 붙는 업무(프롤로그)는 volume_id로 센다
+    const tasks = allTasks.filter(t => (t.volume_works?.volume_id ?? t.volume_id) === v.id)
     const done = tasks.filter(t => t.status === 'done').length
     return {
       volume: v,

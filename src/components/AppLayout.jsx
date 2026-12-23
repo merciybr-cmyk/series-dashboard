@@ -6,6 +6,7 @@ const MENU = [
   { to: '/picks', label: '갈래별 후보' },
   { to: '/volumes', label: '권별 작품 목록' },
   { to: '/compare', label: '권별 비교' },
+  { to: '/manuscripts', label: '원고 현황' },
   { to: '/schedule', label: '일정' },
   { to: '/library', label: '자료실' },
 ]

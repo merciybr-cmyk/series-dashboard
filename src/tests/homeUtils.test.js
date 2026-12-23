@@ -78,6 +78,17 @@ describe('volumeProgress', () => {
     const rows = volumeProgress(volumes, allVw, allTasks)
     expect(rows[0]).toMatchObject({ total: 2, confirmed: 1, done: 1, taskTotal: 2, pct: 50 })
   })
+
+  test('작품 없이 권에 붙는 업무(프롤로그)도 그 권의 업무로 센다', () => {
+    const volumes = [{ id: 'v1', number: 1 }, { id: 'v2', number: 2 }]
+    const allTasks = [
+      { id: 't1', status: 'done', volume_works: { volume_id: 'v1' } },
+      { id: 'p1', status: 'todo', volume_id: 'v1', volume_works: null },
+    ]
+    const rows = volumeProgress(volumes, [], allTasks)
+    expect(rows[0]).toMatchObject({ done: 1, taskTotal: 2, pct: 50 })
+    expect(rows[1]).toMatchObject({ taskTotal: 0, pct: null })
+  })
 })
 
 describe('describeActivity', () => {
